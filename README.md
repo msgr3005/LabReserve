@@ -6,7 +6,7 @@ base técnica para un plan de tesis.
 
 ## Estado actual
 
-La primera base técnica incluye:
+El proyecto incluye actualmente:
 
 - Java 21 y Spring Boot.
 - Maven.
@@ -16,6 +16,8 @@ La primera base técnica incluye:
 - Validación y API REST con Spring MVC.
 - Endpoint de salud con Spring Boot Actuator.
 - Prueba de arranque con una base H2 aislada.
+- Catálogo REST de sedes, pabellones y laboratorios.
+- Validaciones, reglas de desactivación y respuestas de error estandarizadas.
 
 ## Requisitos
 
@@ -52,7 +54,7 @@ Desde IntelliJ, ejecuta la carpeta `src/test`. Desde una terminal que use JDK
 21 también puedes ejecutar:
 
 ```powershell
-mvn test
+.\mvnw.cmd test
 ```
 
 Las pruebas utilizan H2 en memoria y no modifican la base PostgreSQL local.
@@ -69,11 +71,37 @@ Todos los cambios posteriores del esquema deben agregarse como una nueva
 migración en `src/main/resources/db/migration`. No se deben modificar tablas
 manualmente desde DBeaver.
 
+## API del catálogo
+
+Todos los endpoints usan el prefijo `/api/v1`.
+
+| Recurso | Crear | Listar | Consultar | Actualizar | Desactivar |
+|---|---|---|---|---|---|
+| Sedes | `POST /campuses` | `GET /campuses` | `GET /campuses/{id}` | `PUT /campuses/{id}` | `DELETE /campuses/{id}` |
+| Pabellones | `POST /buildings` | `GET /buildings` | `GET /buildings/{id}` | `PUT /buildings/{id}` | `DELETE /buildings/{id}` |
+| Laboratorios | `POST /laboratories` | `GET /laboratories` | `GET /laboratories/{id}` | `PUT /laboratories/{id}` | `DELETE /laboratories/{id}` |
+
+Los pabellones pueden filtrarse con `?campusId={id}` y los laboratorios con
+`?buildingId={id}`. La operacion `DELETE` realiza una desactivacion logica y
+conserva el historial del recurso.
+
+Reglas principales del catálogo:
+
+- El nombre de la sede no se puede repetir.
+- El código del pabellón es único dentro de su sede.
+- El código del laboratorio es único en todo el sistema.
+- No se pueden crear recursos dentro de una sede o pabellón inactivos.
+- Una sede o pabellón no puede desactivarse mientras tenga hijos activos.
+- La capacidad del laboratorio debe ser mayor que cero.
+
+Los errores utilizan el formato `Problem Details` e incluyen un código estable,
+por ejemplo `VALIDATION_ERROR`, `DUPLICATE_RESOURCE` o
+`BUSINESS_RULE_VIOLATION`.
+
 ## Próximos módulos
 
-1. Catálogo de sedes, pabellones y laboratorios.
-2. Usuarios, roles y autenticación.
-3. Horarios y consulta de disponibilidad.
-4. Solicitudes y aprobación de reservas.
-5. Bloqueos de mantenimiento y auditoría.
-6. Reportes, frontend y módulo opcional de recomendación.
+1. Usuarios, roles y autenticación.
+2. Horarios y consulta de disponibilidad.
+3. Solicitudes y aprobación de reservas.
+4. Bloqueos de mantenimiento y auditoría.
+5. Reportes, frontend y módulo opcional de recomendación.
