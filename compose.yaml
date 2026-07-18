@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: lab-reserve-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${LAB_RESERVE_DB_NAME:-lab_reserve}
+      POSTGRES_USER: ${LAB_RESERVE_DB_USERNAME:-lab_reserve}
+      POSTGRES_PASSWORD: ${LAB_RESERVE_DB_PASSWORD:-lab_reserve_dev}
+    ports:
+      - "${LAB_RESERVE_DB_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${LAB_RESERVE_DB_USERNAME:-lab_reserve} -d ${LAB_RESERVE_DB_NAME:-lab_reserve}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
